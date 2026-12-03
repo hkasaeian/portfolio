@@ -1,0 +1,93 @@
+<figure class="portrait">
+  <div class="portrait__glow" aria-hidden="true"></div>
+
+  <svg
+    class="portrait__orbit"
+    viewBox="0 0 480 480"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient id="orbit-arc-gradient" x1="417" y1="342" x2="63" y2="342" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="var(--accent)" stop-opacity="0" />
+        <stop offset="0.35" stop-color="var(--accent)" stop-opacity="0.9" />
+        <stop offset="1" stop-color="var(--copper)" stop-opacity="0.9" />
+      </linearGradient>
+    </defs>
+
+    <circle
+      cx="240"
+      cy="240"
+      r="178"
+      stroke="var(--line-strong)"
+      stroke-width="1"
+      opacity="0.6"
+    />
+
+    <g class="orbit-spin">
+      <circle
+        cx="240"
+        cy="240"
+        r="218"
+        stroke="var(--line-strong)"
+        stroke-width="1"
+        stroke-dasharray="1.5 10"
+        stroke-linecap="round"
+        opacity="0.7"
+      />
+    </g>
+
+    <circle
+      cx="240"
+      cy="240"
+      r="192"
+      stroke="var(--line)"
+      stroke-width="1"
+      opacity="0.45"
+    />
+
+    <g stroke="var(--line-strong)" stroke-width="1" opacity="0.65">
+      <path d="M240 14v8" />
+      <path d="M240 458v8" />
+      <path d="M14 240h8" />
+      <path d="M458 240h8" />
+    </g>
+
+    <path
+      class="orbit-arc"
+      d="M416.7 342A204 204 0 0 1 63.3 342"
+      stroke="url(#orbit-arc-gradient)"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      pathLength="1"
+    />
+
+    <g>
+      <circle class="orbit-node__halo" cx="428.8" cy="131" r="9" fill="var(--accent)" opacity="0.18" />
+      <circle cx="428.8" cy="131" r="2.6" fill="var(--accent)" />
+    </g>
+
+    <g>
+      <circle class="orbit-node__halo orbit-node__halo--slow" cx="116.6" cy="387.1" r="9" fill="var(--copper)" opacity="0.16" />
+      <circle cx="116.6" cy="387.1" r="2.6" fill="var(--copper)" />
+    </g>
+
+    <g>
+      <circle class="orbit-node__halo orbit-node__halo--slower" cx="174.3" cy="59.6" r="9" fill="var(--accent)" opacity="0.16" />
+      <circle cx="174.3" cy="59.6" r="2.6" fill="var(--accent)" />
+    </g>
+  </svg>
+
+  <div class="portrait__frame">
+    <img
+      class="portrait__img"
+      src="/hesam.jpg"
+      alt="حسام کسائیان"
+      width="1000"
+      height="1000"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
+</figure>

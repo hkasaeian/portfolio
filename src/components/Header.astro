@@ -1,0 +1,82 @@
+---
+import { site } from "../data/site";
+import StarMark from "./StarMark.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+import Icon from "./Icon.astro";
+---
+
+<header class="site-header" data-site-header>
+  <div class="container-page header-inner">
+    <a class="wordmark" href="#top" aria-label={`${site.name}، بازگشت به بالای صفحه`}>
+      <StarMark size={22} class="wordmark__mark" />
+      <span>{site.name}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="ناوبری اصلی">
+      {
+        site.nav.map((item) => (
+          <a class="nav-link" href={item.href} data-nav-link>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <ThemeSwitch />
+      <button
+        class="icon-btn menu-btn"
+        type="button"
+        aria-label="باز کردن منو"
+        aria-haspopup="dialog"
+        aria-controls="mobile-menu"
+        data-menu-open
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <dialog id="mobile-menu" class="mobile-menu" aria-label="منوی سایت" data-menu>
+    <div class="mobile-menu__inner">
+      <div class="mobile-menu__top">
+        <a class="wordmark" href="#top" data-menu-link>
+          <StarMark size={22} class="wordmark__mark" />
+          <span>{site.name}</span>
+        </a>
+        <button class="icon-btn" type="button" aria-label="بستن منو" data-menu-close>
+          <Icon name="close" size={20} />
+        </button>
+      </div>
+
+      <nav class="mobile-menu__nav" aria-label="ناوبری موبایل">
+        {
+          site.nav.map((item, index) => (
+            <a
+              class="mobile-menu__link"
+              href={item.href}
+              style={`--i: ${index}`}
+              data-menu-link
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="mobile-menu__bottom">
+        <div class="mobile-menu__links">
+          <a href={`mailto:${site.email}`}>
+            <Icon name="mail" size={16} />
+            <span class="ltr">{site.email}</span>
+          </a>
+          <a href={site.github} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={16} />
+            <span>گیت‌هاب</span>
+          </a>
+        </div>
+        <ThemeSwitch />
+      </div>
+    </div>
+  </dialog>
+</header>

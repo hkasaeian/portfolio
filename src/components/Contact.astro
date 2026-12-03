@@ -1,0 +1,117 @@
+---
+import { site } from "../data/site";
+import Icon from "./Icon.astro";
+import StarMark from "./StarMark.astro";
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="container-page contact-inner">
+    <div class="section-head" data-reveal>
+      <h2 class="section-title" id="contact-title">
+        <StarMark size={19} class="section-mark" />
+        {site.contact.title}
+      </h2>
+      <p class="section-lead">{site.contact.lead}</p>
+    </div>
+
+    <div class="contact-card" data-reveal style="--reveal-delay: 80ms">
+      <span class="contact-card__orbit" aria-hidden="true">
+        <svg viewBox="0 0 420 420" fill="none" focusable="false">
+          <circle
+            cx="210"
+            cy="210"
+            r="176"
+            stroke="var(--line-strong)"
+            stroke-width="1"
+            stroke-dasharray="1.5 10"
+            stroke-linecap="round"
+            opacity="0.55"></circle>
+          <circle
+            class="contact-card__orbit-ring"
+            cx="210"
+            cy="210"
+            r="132"
+            stroke="var(--line-strong)"
+            stroke-width="1"
+            stroke-dasharray="2 12"
+            stroke-linecap="round"
+            opacity="0.4"></circle>
+          <circle cx="210" cy="34" r="2.6" fill="var(--accent)"></circle>
+          <circle cx="341" cy="272" r="2" fill="var(--copper)"></circle>
+        </svg>
+      </span>
+
+      <div class="contact-card__head">
+        <p class="contact-status">
+          <span class="contact-status__dot" aria-hidden="true"></span>
+          <span>{site.contact.status}</span>
+        </p>
+        <p class="contact-card__note">{site.contact.note}</p>
+      </div>
+
+      <div class="contact-card__rail" aria-hidden="true">
+        <span class="contact-card__rail-node"></span>
+        <span class="contact-card__rail-track">
+          <span class="contact-card__rail-pulse"></span>
+        </span>
+        <span class="contact-card__rail-node"></span>
+      </div>
+
+      <div class="contact-card__body">
+        <div class="contact-card__address">
+          <span class="contact-card__label">ایمیل</span>
+          <a class="contact-email" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+
+        <div class="contact-actions">
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-email
+            data-email={site.email}
+            data-copy-label={site.contact.copyLabel}
+            data-copied-label={site.contact.copiedLabel}
+            data-copied-status={site.contact.copiedStatus}
+            aria-label="کپی کردن ایمیل"
+          >
+            <Icon name="copy" class="copy-btn__icon copy-btn__copy" size={15} />
+            <Icon
+              name="check"
+              class="copy-btn__icon copy-btn__check"
+              size={15}
+            />
+            <span data-copy-label>{site.contact.copyLabel}</span>
+          </button>
+
+          <a
+            class="contact-github"
+            href={site.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="github" size={17} />
+            <span>{site.contact.githubCta}</span>
+            <span class="contact-github__handle" aria-hidden="true">
+              {site.githubLabel}
+            </span>
+            <Icon name="external" size={13} />
+            <span class="sr-only"></span>
+          </a>
+
+          <span
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+            data-copy-status
+          ></span>
+        </div>
+      </div>
+
+      <div class="contact-card__foot">
+        <StarMark size={12} class="contact-card__foot-mark" />
+        <span class="contact-card__foot-note">{site.contact.directNote}</span>
+        <StarMark size={12} class="contact-card__foot-mark" />
+      </div>
+    </div>
+  </div>
+</section>

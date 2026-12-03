@@ -1,0 +1,42 @@
+---
+import { site } from "../data/site";
+import Icon from "./Icon.astro";
+import Portrait from "./Portrait.astro";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-bg__dots"></div>
+  </div>
+
+  <div class="container-page hero-grid">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="hero-title">
+        <span class="line">{site.hero.titleLines[0]}</span>{" "}
+        <span class="line">
+          {site.hero.titleLines[1]}<span class="hero-title__dot" aria-hidden="true">.</span>
+        </span>
+      </h1>
+
+      <p class="hero-lead">{site.hero.lead}</p>
+
+      <div class="hero-actions">
+        <a class="btn btn--primary" href={`mailto:${site.email}`}>
+          {site.hero.primaryCta}
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="github" class="btn__icon" size={18} />
+          {site.hero.secondaryCta}
+          <span class="sr-only">در صفحهٔ جدید باز می‌شود</span>
+        </a>
+      </div>
+    </div>
+
+    <Portrait />
+  </div>
+</section>

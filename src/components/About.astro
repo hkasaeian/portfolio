@@ -1,0 +1,115 @@
+---
+import { site } from "../data/site";
+import StarMark from "./StarMark.astro";
+
+const faDigits = "۰۱۲۳۴۵۶۷۸۹";
+const faNumber = (value: number) =>
+  String(value)
+    .padStart(2, "0")
+    .replace(/\d/g, (digit) => faDigits[Number(digit)]);
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="container-page">
+    <div class="section-head" data-reveal>
+      <h2 class="section-title" id="about-title">
+        <StarMark size={19} class="section-mark" />
+        {site.about.title}
+      </h2>
+      <p class="section-lead">{site.about.lead}</p>
+    </div>
+
+    <div class="vision" data-reveal>
+      <svg
+        class="vision__graphic"
+        viewBox="0 0 680 520"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient
+            id="vision-horizon-gradient"
+            x1="640"
+            y1="430"
+            x2="40"
+            y2="430"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0" stop-color="var(--accent)" stop-opacity="0" />
+            <stop offset="0.4" stop-color="var(--accent)" stop-opacity="0.55" />
+            <stop offset="1" stop-color="var(--copper)" stop-opacity="0.55" />
+          </linearGradient>
+        </defs>
+
+        <path
+          d="M640 430A300 300 0 0 0 40 430"
+          stroke="url(#vision-horizon-gradient)"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M580 430A240 240 0 0 0 100 430"
+          stroke="var(--line-strong)"
+          stroke-width="1"
+          stroke-dasharray="1.5 10"
+          stroke-linecap="round"
+          opacity="0.65"
+        />
+        <path
+          d="M40 430h600"
+          stroke="var(--line)"
+          stroke-width="1"
+          stroke-dasharray="1 12"
+          opacity="0.45"
+        />
+
+        <g stroke="var(--line-strong)" stroke-width="1" opacity="0.55">
+          <path d="M340 118v11" />
+          <path d="M40 430h10" />
+          <path d="M630 430h10" />
+        </g>
+
+        <g>
+          <circle cx="570" cy="237" r="10" stroke="var(--accent)" opacity="0.22" />
+          <circle cx="570" cy="237" r="2.6" fill="var(--accent)" />
+        </g>
+        <g>
+          <circle cx="110" cy="237" r="10" stroke="var(--copper)" opacity="0.2" />
+          <circle cx="110" cy="237" r="2.6" fill="var(--copper)" />
+        </g>
+        <circle cx="340" cy="130" r="2" fill="var(--accent)" opacity="0.6" />
+      </svg>
+
+      <div class="vision__main">
+        <blockquote class="vision__statement">
+          <p>{site.about.statement}</p>
+        </blockquote>
+      </div>
+
+      <div class="vision__side">
+        <p class="vision__label">از کجا شروع شد</p>
+        <div class="vision__copy">
+          {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+
+      <dl class="vision__notes">
+        {
+          site.about.notes.map((note, index) => (
+            <div class="vision__note">
+              <dt>
+                <span class="vision__note-index" aria-hidden="true">
+                  {faNumber(index + 1)}
+                </span>
+                {" "}
+                {note.label}
+              </dt>
+              <dd>{note.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+---
+import { site } from "../data/site";
+import Icon from "./Icon.astro";
+import StarMark from "./StarMark.astro";
+
+const year = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  year: "numeric",
+}).format(new Date());
+---
+
+<footer class="site-footer">
+  <div class="container-page footer-inner">
+    <div class="footer-brand">
+      <StarMark size={16} class="footer-brand__mark" />
+      <span class="footer-brand__name">{site.name}</span>
+      <span>© {year}</span>
+    </div>
+
+    <div class="footer-credits">
+      <span>{site.footer.madeWith}</span>
+      <span>{site.footer.typography}</span>
+    </div>
+
+    <a class="to-top" href="#top">
+      <Icon name="arrow-up" size={14} />
+      {site.footer.backToTop}
+    </a>
+  </div>
+</footer>

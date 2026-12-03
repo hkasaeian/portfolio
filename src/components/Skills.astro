@@ -1,0 +1,47 @@
+---
+import { site } from "../data/site";
+import Icon from "./Icon.astro";
+import StarMark from "./StarMark.astro";
+---
+
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="container-page">
+    <div class="section-head" data-reveal>
+      <h2 class="section-title" id="skills-title">
+        <StarMark size={19} class="section-mark" />
+        {site.skills.title}
+      </h2>
+      <p class="section-lead">{site.skills.lead}</p>
+    </div>
+
+    <div class="skills-grid">
+      {
+        site.skills.groups.map((group, index) => (
+          <article
+            class="skill-group"
+            data-reveal
+            style={`--reveal-delay: ${index * 80}ms`}
+          >
+            <div class="skill-head">
+              <Icon
+                name={group.icon}
+                size={24}
+                strokeWidth={1.4}
+                class="skill-icon"
+              />
+              <h3 class="skill-title">{group.title}</h3>
+            </div>
+            <p class="skill-desc">{group.description}</p>
+            <ul class="tool-list">
+              {group.items.map((item) => (
+                <li class="tool">
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

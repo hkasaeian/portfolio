@@ -1,0 +1,24 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={["theme-switch", className]}
+  role="switch"
+  aria-checked="false"
+  aria-label="حالت روشن"
+  data-theme-toggle
+>
+  <Icon name="sun" class="theme-switch__icon theme-switch__icon--sun" size={16} />
+  <span class="theme-switch__track" aria-hidden="true">
+    <span class="theme-switch__thumb"></span>
+  </span>
+  <Icon name="moon" class="theme-switch__icon theme-switch__icon--moon" size={16} />
+</button>

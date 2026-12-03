@@ -1,0 +1,54 @@
+---
+import { site } from "../data/site";
+import Icon from "./Icon.astro";
+import StarMark from "./StarMark.astro";
+
+const faDigits = "۰۱۲۳۴۵۶۷۸۹";
+const faNumber = (value: number) =>
+  String(value)
+    .padStart(2, "0")
+    .replace(/\d/g, (digit) => faDigits[Number(digit)]);
+---
+
+<section class="section" id="approach" aria-labelledby="approach-title">
+  <div class="container-page">
+    <div class="section-head" data-reveal>
+      <h2 class="section-title" id="approach-title">
+        <StarMark size={19} class="section-mark" />
+        {site.approach.title}
+      </h2>
+      <p class="section-lead">{site.approach.lead}</p>
+    </div>
+
+    <ol class="circuit">
+      {
+        site.approach.items.map((item, index) => (
+          <li
+            class="circuit__station"
+            data-reveal
+            style={`--reveal-delay: ${index * 110}ms`}
+          >
+            <span class="circuit__node" aria-hidden="true" />
+            <div class="circuit__meta">
+              <span class="circuit__label">ایستگاه</span>
+              <span class="circuit__rule" aria-hidden="true" />
+              <span class="circuit__index" aria-hidden="true">
+                {faNumber(index + 1)}
+              </span>
+            </div>
+            <div class="circuit__head">
+              <Icon
+                name={item.icon}
+                size={22}
+                strokeWidth={1.45}
+                class="circuit__icon"
+              />
+              <h3 class="circuit__title">{item.title}</h3>
+            </div>
+            <p class="circuit__body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
