@@ -1,0 +1,61 @@
+name: Wait for URL
+description: Poll a URL until it returns the expected status and (optionally) contains expected text.
+
+inputs:
+  url:
+    description: URL to poll.
+    required: true
+  expected-status:
+    description: HTTP status code that means the deploy is healthy.
+    required: false
+    default: "200"
+  contains:
+    description: Optional text that must appear in the response body.
+    required: false
+    default: ""
+  attempts:
+    description: Number of polling attempts.
+    required: false
+    default: "30"
+  delay-seconds:
+    description: Seconds to wait between attempts.
+    required: false
+    default: "5"
+
+runs:
+  using: composite
+  steps:
+    - name: Poll ${{ inputs.url }}
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+        EXPECTED_STATUS: ${{ inputs.expected-status }}
+        EXPECTED_TEXT: ${{ inputs.contains }}
+        ATTEMPTS: ${{ inputs.attempts }}
+        DELAY: ${{ inputs.delay-seconds }}
+      run: |
+        set -euo pipefail
+
+        for attempt in $(seq 1 "$ATTEMPTS"); do
+          body_file=$(mktemp)
+          status=$(curl -sS -L -o "$body_file" -w '%{http_code}' \
+            -H 'Cache-Control: no-cache' \
+            "$TARGET_URL" || true)
+
+          if [ "$status" = "$EXPECTED_STATUS" ]; then
+            if [ -z "$EXPECTED_TEXT" ] || grep -qF -- "$EXPECTED_TEXT" "$body_file"; then
+              echo "URL is healthy: $TARGET_URL (HTTP $status)"
+              rm -f "$body_file"
+              exit 0
+            fi
+            echo "attempt $attempt: HTTP $status, but expected text was not found"
+          else
+            echo "attempt $attempt: HTTP $status"
+          fi
+
+          rm -f "$body_file"
+          sleep "$DELAY"
+        done
+
+        echo "URL did not become healthy: $TARGET_URL" >&2
+        exit 1

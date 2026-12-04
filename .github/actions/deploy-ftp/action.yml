@@ -1,0 +1,153 @@
+name: Deploy to cPanel over FTP
+description: Mirror a local build directory to a cPanel document root using lftp.
+
+inputs:
+  server:
+    description: FTP/SFTP host, for example hesamkasaeian.ir.
+    required: true
+  username:
+    description: FTP/SFTP username.
+    required: true
+  password:
+    description: FTP/SFTP password.
+    required: true
+  protocol:
+    description: One of ftps (explicit TLS), ftp (plain), or sftp.
+    required: false
+    default: ftps
+  port:
+    description: FTP/SFTP port.
+    required: false
+    default: "21"
+  local-dir:
+    description: Local directory to upload.
+    required: true
+  remote-root:
+    description: Directory that maps to the site root, relative to the FTP login. Use "auto" to detect public_html.
+    required: false
+    default: auto
+  remote-subdir:
+    description: Optional subdirectory under the remote root, for example new.
+    required: false
+    default: ""
+  delete:
+    description: Delete remote files that no longer exist locally.
+    required: false
+    default: "true"
+  exclude:
+    description: Newline-separated glob patterns to never upload or delete.
+    required: false
+    default: |
+      .git*
+      .DS_Store
+      php.ini
+      .htaccess
+      .well-known
+      cgi-bin
+      error_log
+      .ftpquota
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure lftp is available
+      shell: bash
+      run: |
+        if ! command -v lftp >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y lftp
+        fi
+
+    - name: Deploy ${{ inputs.local-dir }}
+      shell: bash
+      env:
+        FTP_SERVER: ${{ inputs.server }}
+        FTP_USERNAME: ${{ inputs.username }}
+        FTP_PASSWORD: ${{ inputs.password }}
+        FTP_PROTOCOL: ${{ inputs.protocol }}
+        FTP_PORT: ${{ inputs.port }}
+        LOCAL_DIR: ${{ inputs.local-dir }}
+        REMOTE_ROOT_INPUT: ${{ inputs.remote-root }}
+        REMOTE_SUBDIR_INPUT: ${{ inputs.remote-subdir }}
+        DELETE_FLAG: ${{ inputs.delete }}
+        EXCLUDES: ${{ inputs.exclude }}
+      run: |
+        set -euo pipefail
+
+        : "${FTP_SERVER:?FTP server is required}"
+        : "${FTP_USERNAME:?FTP username is required}"
+        : "${FTP_PASSWORD:?FTP password is required}"
+
+        if [ ! -d "$LOCAL_DIR" ]; then
+          echo "Local directory does not exist: $LOCAL_DIR" >&2
+          exit 1
+        fi
+
+        mirror_args=(--reverse --verbose --parallel=4 --no-perms)
+        if [ "$DELETE_FLAG" = "true" ]; then
+          mirror_args+=(--delete)
+        fi
+
+        while IFS= read -r pattern; do
+          [ -z "$pattern" ] && continue
+          mirror_args+=("--exclude-glob=$pattern")
+        done <<< "$EXCLUDES"
+
+        common_settings="set net:max-retries 3; set net:timeout 30; set net:reconnect-interval-base 5;"
+
+        case "$FTP_PROTOCOL" in
+          ftps)
+            scheme="ftp"
+            protocol_settings="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true;"
+            ;;
+          ftp)
+            scheme="ftp"
+            protocol_settings="set ftp:ssl-allow no;"
+            ;;
+          sftp)
+            scheme="sftp"
+            protocol_settings="set sftp:auto-confirm yes; set ssh:host-key-check no;"
+            ;;
+          *)
+            echo "Unsupported FTP_PROTOCOL: $FTP_PROTOCOL" >&2
+            exit 1
+            ;;
+        esac
+
+        run_lftp() {
+          lftp \
+            -u "$FTP_USERNAME","$FTP_PASSWORD" \
+            "$scheme://$FTP_SERVER:$FTP_PORT" \
+            -e "$1"
+        }
+
+        # Auto-detect the cPanel document root. The main cPanel FTP account
+        # usually lands in the home directory (where public_html lives), while
+        # a dedicated FTP account may land directly in public_html.
+        REMOTE_ROOT="$REMOTE_ROOT_INPUT"
+        if [ -z "$REMOTE_ROOT" ] || [ "$REMOTE_ROOT" = "auto" ]; then
+          echo "Detecting the FTP document root..."
+          listing="$(run_lftp "$common_settings $protocol_settings cls -1; bye")"
+          if printf '%s\n' "$listing" | grep -qE '^public_html/?$'; then
+            REMOTE_ROOT="public_html"
+          else
+            REMOTE_ROOT="."
+          fi
+          echo "Detected remote root: $REMOTE_ROOT"
+        fi
+
+        REMOTE_ROOT="${REMOTE_ROOT%/}"
+        [ -z "$REMOTE_ROOT" ] && REMOTE_ROOT="."
+
+        REMOTE_DIR="$REMOTE_ROOT"
+        if [ -n "$REMOTE_SUBDIR_INPUT" ]; then
+          REMOTE_DIR="${REMOTE_ROOT%/}/${REMOTE_SUBDIR_INPUT#/}"
+        fi
+
+        REMOTE_DIR="${REMOTE_DIR%/}"
+        [ -z "$REMOTE_DIR" ] && REMOTE_DIR="."
+        echo "Deploying to remote directory: $REMOTE_DIR"
+
+        mirror_command="mkdir -p \"$REMOTE_DIR\"; mirror ${mirror_args[*]} \"$LOCAL_DIR\" \"$REMOTE_DIR\"; bye"
+
+        run_lftp "$common_settings $protocol_settings $mirror_command"
