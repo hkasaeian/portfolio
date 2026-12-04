@@ -47,6 +47,7 @@
   --dot: rgba(236, 229, 216, 0.11);
   --glow: rgba(116, 214, 197, 0.16);
   --selection: rgba(116, 214, 197, 0.25);
+  --header-height: 4.75rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -240,7 +241,7 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 1.5rem;
-    height: 4.75rem;
+    height: var(--header-height);
   }
 
   .wordmark {
@@ -411,15 +412,18 @@
     position: relative;
     overflow: clip;
     isolation: isolate;
-    padding-block: clamp(2.75rem, 6vw, 4.5rem) clamp(4rem, 8vw, 7rem);
+    margin-block-start: calc(-1 * var(--header-height));
+    padding-block: calc(var(--header-height) + clamp(2.75rem, 6vw, 4.5rem))
+      clamp(4rem, 8vw, 7rem);
   }
 
   @media (min-width: 960px) {
     .hero {
       display: flex;
       align-items: center;
-      min-height: calc(100svh - 4.75rem);
-      padding-block: clamp(3rem, 5vw, 5rem);
+      min-height: 100svh;
+      padding-block: calc(var(--header-height) + clamp(3rem, 5vw, 5rem))
+        clamp(3rem, 5vw, 5rem);
     }
   }
 
