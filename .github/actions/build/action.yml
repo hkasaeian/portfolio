@@ -1,0 +1,54 @@
+name: Build site
+description: Type-check the project and build both deployable artifacts (staging and production).
+
+inputs:
+  node-version:
+    description: Node.js version used for the build.
+    required: false
+    default: "22"
+
+outputs:
+  staging-dir:
+    description: Directory containing the build for /new/.
+    value: dist-staging
+  production-dir:
+    description: Directory containing the build for /.
+    value: dist-production
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: Type-check
+      shell: bash
+      run: npm run check
+
+    - name: Build staging artifact (/new/)
+      shell: bash
+      env:
+        SITE_BASE: /new/
+      run: |
+        set -euo pipefail
+        rm -rf dist dist-staging dist-production
+        npm run build
+        node scripts/validate-build.mjs dist /new/
+        mv dist dist-staging
+
+    - name: Build production artifact (/)
+      shell: bash
+      env:
+        SITE_BASE: /
+      run: |
+        set -euo pipefail
+        npm run build
+        node scripts/validate-build.mjs dist /
+        mv dist dist-production

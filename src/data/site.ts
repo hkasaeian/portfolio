@@ -1,4 +1,22 @@
 
+export const siteUrl = "https://hesamkasaeian.ir";
+
+/**
+ * Astro exposes the configured `base` here (always with a trailing slash).
+ * Keeping every public asset behind this helper means the exact same source
+ * tree can be deployed to `/new/` for staging and to `/` for production.
+ */
+export const basePath = import.meta.env.BASE_URL;
+export const isStaging = basePath !== "/";
+
+export function asset(path: string): string {
+  return `${basePath}${path.replace(/^\/+/, "")}`;
+}
+
+export function absoluteUrl(path: string): string {
+  return new URL(asset(path), siteUrl).href;
+}
+
 export const site = {
   name: "حسام کسائیان",
   email: "info@hesamkasaeian.ir",

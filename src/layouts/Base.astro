@@ -1,6 +1,13 @@
 ---
 import "../styles/global.css";
-import { site } from "../data/site";
+import {
+  absoluteUrl,
+  asset,
+  basePath,
+  isStaging,
+  site,
+  siteUrl,
+} from "../data/site";
 
 interface Props {
   title?: string;
@@ -9,13 +16,15 @@ interface Props {
 
 const { title = site.title, description = site.description } = Astro.props;
 
-const canonical = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site)
-  : Astro.url;
+/**
+ * The canonical URL always points at the production root, even when this build
+ * is deployed to a staging sub-path such as `/new/`.
+ */
+const productionPath =
+  basePath === "/" ? Astro.url.pathname : Astro.url.pathname.slice(basePath.length - 1);
+const canonical = new URL(productionPath || "/", siteUrl);
 
-const ogImage = Astro.site
-  ? new URL("/og.jpg", Astro.site)
-  : new URL("/og.jpg", Astro.url);
+const ogImage = absoluteUrl("/og.jpg");
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -39,20 +48,21 @@ const jsonLd = {
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#070b10" data-theme-color />
     <link rel="canonical" href={canonical.href} />
+    {isStaging && <meta name="robots" content="noindex, nofollow" />}
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={asset("/favicon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset("/apple-touch-icon.png")} />
 
     <link
       rel="preload"
-      href="/fonts/Tanha.woff2"
+      href={asset("/fonts/Tanha.woff2")}
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/Vazirmatn.woff2"
+      href={asset("/fonts/Vazirmatn.woff2")}
       as="font"
       type="font/woff2"
       crossorigin
@@ -64,7 +74,7 @@ const jsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
-    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="حسام کسائیان؛ زیرساخت خوب، دیده نمی‌شود." />
@@ -72,7 +82,7 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage.href} />
+    <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 

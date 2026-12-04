@@ -1,0 +1,216 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options:
+          - both
+          - staging
+          - production
+        default: both
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  SITE_ORIGIN: https://hesamkasaeian.ir
+  STAGING_URL: https://hesamkasaeian.ir/new/
+
+jobs:
+  build:
+    name: Build artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build both artifacts
+        uses: ./.github/actions/build
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Upload staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-staging
+          path: dist-staging
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-production
+          path: dist-production
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy-staging:
+    name: Deploy staging (/new/)
+    needs: build
+    if: ${{ github.event_name == 'push' || inputs.target == 'staging' || inputs.target == 'both' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://hesamkasaeian.ir/new/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download staging artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-staging
+          path: dist-staging
+
+      - name: Deploy to /new/
+        uses: ./.github/actions/deploy-ftp
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          local-dir: dist-staging
+          remote-dir: ${{ vars.FTP_REMOTE_ROOT || '.' }}/new
+          delete: "true"
+
+      - name: Wait for staging
+        uses: ./.github/actions/wait-for-url
+        with:
+          url: https://hesamkasaeian.ir/new/
+          contains: حسام کسائیان
+
+  test-staging:
+    name: Deep test staging
+    needs: deploy-staging
+    if: ${{ always() && needs.deploy-staging.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright against staging
+        env:
+          SITE_ORIGIN: https://hesamkasaeian.ir
+          SITE_BASE: /new/
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-staging
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  deploy-production:
+    name: Deploy production (/)
+    needs:
+      - build
+      - deploy-staging
+      - test-staging
+    if: >-
+      always() && needs.build.result == 'success' && (
+        (github.event_name == 'push' && needs.deploy-staging.result == 'success' && needs.test-staging.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.target == 'production') ||
+        (github.event_name == 'workflow_dispatch' && inputs.target == 'both' && needs.deploy-staging.result == 'success' && needs.test-staging.result == 'success')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://hesamkasaeian.ir/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-production
+          path: dist-production
+
+      - name: Deploy to root
+        uses: ./.github/actions/deploy-ftp
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          local-dir: dist-production
+          remote-dir: ${{ vars.FTP_REMOTE_ROOT || '.' }}
+          delete: "true"
+
+      - name: Wait for production
+        uses: ./.github/actions/wait-for-url
+        with:
+          url: https://hesamkasaeian.ir/
+          contains: حسام کسائیان
+
+  test-production:
+    name: Deep test production
+    needs: deploy-production
+    if: ${{ always() && needs.deploy-production.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright against production
+        env:
+          SITE_ORIGIN: https://hesamkasaeian.ir
+          SITE_BASE: /
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-production
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

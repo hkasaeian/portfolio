@@ -1,0 +1,122 @@
+name: Deploy to cPanel over FTP
+description: Mirror a local build directory to a cPanel document root using lftp.
+
+inputs:
+  server:
+    description: FTP/SFTP host, for example hesamkasaeian.ir.
+    required: true
+  username:
+    description: FTP/SFTP username.
+    required: true
+  password:
+    description: FTP/SFTP password.
+    required: true
+  protocol:
+    description: One of ftps (explicit TLS), ftp (plain), or sftp.
+    required: false
+    default: ftps
+  port:
+    description: FTP/SFTP port.
+    required: false
+    default: "21"
+  local-dir:
+    description: Local directory to upload.
+    required: true
+  remote-dir:
+    description: Remote directory relative to the FTP login, for example public_html/new.
+    required: false
+    default: "."
+  delete:
+    description: Delete remote files that no longer exist locally.
+    required: false
+    default: "true"
+  exclude:
+    description: Newline-separated glob patterns to never upload or delete.
+    required: false
+    default: |
+      .git*
+      .DS_Store
+      php.ini
+      .htaccess
+      .well-known
+      cgi-bin
+      error_log
+      .ftpquota
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure lftp is available
+      shell: bash
+      run: |
+        if ! command -v lftp >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y lftp
+        fi
+
+    - name: Mirror ${{ inputs.local-dir }} to ${{ inputs.remote-dir }}
+      shell: bash
+      env:
+        FTP_SERVER: ${{ inputs.server }}
+        FTP_USERNAME: ${{ inputs.username }}
+        FTP_PASSWORD: ${{ inputs.password }}
+        FTP_PROTOCOL: ${{ inputs.protocol }}
+        FTP_PORT: ${{ inputs.port }}
+        LOCAL_DIR: ${{ inputs.local-dir }}
+        REMOTE_DIR: ${{ inputs.remote-dir }}
+        DELETE_FLAG: ${{ inputs.delete }}
+        EXCLUDES: ${{ inputs.exclude }}
+      run: |
+        set -euo pipefail
+
+        : "${FTP_SERVER:?FTP server is required}"
+        : "${FTP_USERNAME:?FTP username is required}"
+        : "${FTP_PASSWORD:?FTP password is required}"
+
+        if [ ! -d "$LOCAL_DIR" ]; then
+          echo "Local directory does not exist: $LOCAL_DIR" >&2
+          exit 1
+        fi
+
+        # Normalize the remote path so "public_html/" and "public_html" behave
+        # the same, while "/" (FTP root) becomes the current directory.
+        REMOTE_DIR="${REMOTE_DIR%/}"
+        [ -z "$REMOTE_DIR" ] && REMOTE_DIR="."
+
+        mirror_args=(--reverse --verbose --parallel=4 --no-perms)
+        if [ "$DELETE_FLAG" = "true" ]; then
+          mirror_args+=(--delete)
+        fi
+
+        while IFS= read -r pattern; do
+          [ -z "$pattern" ] && continue
+          mirror_args+=("--exclude-glob=$pattern")
+        done <<< "$EXCLUDES"
+
+        common_settings="set net:max-retries 3; set net:timeout 30; set net:reconnect-interval-base 5;"
+
+        case "$FTP_PROTOCOL" in
+          ftps)
+            scheme="ftp"
+            protocol_settings="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true;"
+            ;;
+          ftp)
+            scheme="ftp"
+            protocol_settings="set ftp:ssl-allow no;"
+            ;;
+          sftp)
+            scheme="sftp"
+            protocol_settings="set sftp:auto-confirm yes; set ssh:host-key-check no;"
+            ;;
+          *)
+            echo "Unsupported FTP_PROTOCOL: $FTP_PROTOCOL" >&2
+            exit 1
+            ;;
+        esac
+
+        mirror_command="mkdir -p \"$REMOTE_DIR\"; mirror ${mirror_args[*]} \"$LOCAL_DIR\" \"$REMOTE_DIR\"; bye"
+
+        lftp \
+          -u "$FTP_USERNAME","$FTP_PASSWORD" \
+          "$scheme://$FTP_SERVER:$FTP_PORT" \
+          -e "$common_settings $protocol_settings $mirror_command"

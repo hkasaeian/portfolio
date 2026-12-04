@@ -1,3 +1,7 @@
+---
+import { asset } from "../data/site";
+---
+
 <figure class="portrait">
   <div class="portrait__glow" aria-hidden="true"></div>
 
@@ -82,7 +86,7 @@
   <div class="portrait__frame">
     <img
       class="portrait__img"
-      src="/hesam.jpg"
+      src={asset("/hesam.jpg")}
       alt="حسام کسائیان"
       width="1000"
       height="1000"
