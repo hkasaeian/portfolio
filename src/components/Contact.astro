@@ -2,6 +2,12 @@
 import { site } from "../data/site";
 import Icon from "./Icon.astro";
 import StarMark from "./StarMark.astro";
+
+const faDigits = "۰۱۲۳۴۵۶۷۸۹";
+const faNumber = (value: number) =>
+  String(value)
+    .padStart(2, "0")
+    .replace(/\d/g, (digit) => faDigits[Number(digit)]);
 ---
 
 <section class="section contact" id="contact" aria-labelledby="contact-title">
@@ -14,56 +20,35 @@ import StarMark from "./StarMark.astro";
       <p class="section-lead">{site.contact.lead}</p>
     </div>
 
-    <div class="contact-card" data-reveal style="--reveal-delay: 80ms">
-      <span class="contact-card__orbit" aria-hidden="true">
-        <svg viewBox="0 0 420 420" fill="none" focusable="false">
-          <circle
-            cx="210"
-            cy="210"
-            r="176"
-            stroke="var(--line-strong)"
-            stroke-width="1"
-            stroke-dasharray="1.5 10"
-            stroke-linecap="round"
-            opacity="0.55"></circle>
-          <circle
-            class="contact-card__orbit-ring"
-            cx="210"
-            cy="210"
-            r="132"
-            stroke="var(--line-strong)"
-            stroke-width="1"
-            stroke-dasharray="2 12"
-            stroke-linecap="round"
-            opacity="0.4"></circle>
-          <circle cx="210" cy="34" r="2.6" fill="var(--accent)"></circle>
-          <circle cx="341" cy="272" r="2" fill="var(--copper)"></circle>
-        </svg>
-      </span>
-
-      <div class="contact-card__head">
-        <p class="contact-status">
-          <span class="contact-status__dot" aria-hidden="true"></span>
-          <span>{site.contact.status}</span>
-        </p>
-        <p class="contact-card__note">{site.contact.note}</p>
-      </div>
-
-      <div class="contact-card__rail" aria-hidden="true">
-        <span class="contact-card__rail-node"></span>
-        <span class="contact-card__rail-track">
-          <span class="contact-card__rail-pulse"></span>
-        </span>
-        <span class="contact-card__rail-node"></span>
-      </div>
-
-      <div class="contact-card__body">
-        <div class="contact-card__address">
-          <span class="contact-card__label">ایمیل</span>
-          <a class="contact-email" href={`mailto:${site.email}`}>{site.email}</a>
+    <div class="contact-grid">
+      <article
+        class="contact-tile contact-tile--email"
+        data-reveal
+        style="--reveal-delay: 40ms"
+      >
+        <div class="contact-tile__top">
+          <span class="contact-tile__index" aria-hidden="true">
+            {faNumber(1)}
+          </span>
+          <span class="contact-tile__icon">
+            <Icon name="mail" size={20} strokeWidth={1.4} />
+          </span>
         </div>
 
-        <div class="contact-actions">
+        <div class="contact-tile__body">
+          <p class="contact-tile__kicker">{site.contact.emailKicker}</p>
+          <a class="contact-email" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+          <p class="contact-tile__text">{site.contact.emailBody}</p>
+        </div>
+
+        <div class="contact-tile__actions">
+          <a class="btn btn--primary contact-send" href={`mailto:${site.email}`}>
+            <Icon name="mail" size={17} class="btn__icon" />
+            <span>{site.contact.emailAction}</span>
+          </a>
+
           <button
             class="copy-btn"
             type="button"
@@ -83,21 +68,6 @@ import StarMark from "./StarMark.astro";
             <span data-copy-label>{site.contact.copyLabel}</span>
           </button>
 
-          <a
-            class="contact-github"
-            href={site.github}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon name="github" size={17} />
-            <span>{site.contact.githubCta}</span>
-            <span class="contact-github__handle" aria-hidden="true">
-              {site.githubLabel}
-            </span>
-            <Icon name="external" size={13} />
-            <span class="sr-only"></span>
-          </a>
-
           <span
             class="sr-only"
             role="status"
@@ -105,13 +75,133 @@ import StarMark from "./StarMark.astro";
             data-copy-status
           ></span>
         </div>
-      </div>
 
-      <div class="contact-card__foot">
-        <StarMark size={12} class="contact-card__foot-mark" />
-        <span class="contact-card__foot-note">{site.contact.directNote}</span>
-        <StarMark size={12} class="contact-card__foot-mark" />
-      </div>
+        <div class="contact-flow" role="list" aria-label="مسیر پاسخ‌گویی">
+          <span class="contact-flow__step" role="listitem">
+            <span class="contact-flow__node" aria-hidden="true"></span>
+            {site.contact.flow[0]}
+          </span>
+          <span class="contact-flow__line" aria-hidden="true"></span>
+          <span class="contact-flow__step" role="listitem">
+            <span class="contact-flow__node" aria-hidden="true"></span>
+            {site.contact.flow[1]}
+          </span>
+          <span class="contact-flow__line" aria-hidden="true"></span>
+          <span class="contact-flow__step" role="listitem">
+            <span
+              class="contact-flow__node contact-flow__node--copper"
+              aria-hidden="true"
+            ></span>
+            {site.contact.flow[2]}
+          </span>
+        </div>
+
+        <div class="contact-tile__foot">
+          <p class="contact-status">
+            <span class="contact-status__dot" aria-hidden="true"></span>
+            <span>{site.contact.status}</span>
+          </p>
+          <span class="contact-tile__foot-note">{site.contact.note}</span>
+        </div>
+
+        <span class="contact-tile__art contact-tile__art--orbit" aria-hidden="true">
+          <svg viewBox="0 0 320 320" fill="none" focusable="false">
+            <circle
+              cx="160"
+              cy="160"
+              r="148"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-dasharray="1.5 10"
+              stroke-linecap="round"
+              opacity="0.5"></circle>
+            <circle
+              class="contact-tile__art-ring"
+              cx="160"
+              cy="160"
+              r="108"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-dasharray="2 12"
+              stroke-linecap="round"
+              opacity="0.42"></circle>
+            <path
+              d="M160 12a148 148 0 0 1 148 148"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              opacity="0.4"></path>
+            <circle cx="160" cy="12" r="2.6" fill="var(--accent)"></circle>
+            <circle cx="245" cy="245" r="2" fill="var(--copper)"></circle>
+          </svg>
+        </span>
+      </article>
+
+      <a
+        class="contact-tile contact-tile--link"
+        href={site.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-reveal
+        style="--reveal-delay: 120ms"
+      >
+        <div class="contact-tile__top">
+          <span class="contact-tile__index" aria-hidden="true">
+            {faNumber(2)}
+          </span>
+          <span class="contact-tile__icon contact-tile__icon--copper">
+            <Icon name="github" size={20} strokeWidth={1.4} />
+          </span>
+        </div>
+
+        <div class="contact-tile__body">
+          <p class="contact-tile__kicker">{site.contact.githubKicker}</p>
+          <h3 class="contact-tile__title">{site.contact.githubTitle}</h3>
+          <span class="contact-tile__handle">{site.githubLabel}</span>
+        </div>
+
+        <span class="contact-tile__go">
+          <span>{site.contact.githubAction}</span>
+          <Icon name="external" size={15} />
+        </span>
+
+        <span
+          class="contact-tile__art contact-tile__art--github"
+          aria-hidden="true"
+        >
+          <Icon name="github" size={190} strokeWidth={0.7} />
+        </span>
+
+        <span class="sr-only">در صفحهٔ جدید باز می‌شود</span>
+      </a>
+
+      <article
+        class="contact-tile contact-tile--note"
+        data-reveal
+        style="--reveal-delay: 200ms"
+      >
+        <div class="contact-tile__top">
+          <span class="contact-tile__index" aria-hidden="true">
+            {faNumber(3)}
+          </span>
+          <span class="contact-tile__icon contact-tile__icon--copper">
+            <Icon name="pulse" size={20} strokeWidth={1.4} />
+          </span>
+        </div>
+
+        <div class="contact-tile__body">
+          <p class="contact-tile__kicker">{site.contact.topicsKicker}</p>
+          <h3 class="contact-tile__title">{site.contact.topicsTitle}</h3>
+        </div>
+
+        <ul class="contact-topics">
+          {site.contact.topics.map((topic) => <li>{topic}</li>)}
+        </ul>
+
+        <p class="contact-tile__text contact-tile__text--note">
+          {site.contact.directNote}
+        </p>
+      </article>
     </div>
   </div>
 </section>

@@ -186,7 +186,7 @@ window.addEventListener("resize", requestNavSync);
 const copyButton = document.querySelector<HTMLButtonElement>(
   "[data-copy-email]",
 );
-const copyLabel = document.querySelector<HTMLElement>("[data-copy-label]");
+const copyLabel = copyButton?.querySelector<HTMLElement>("[data-copy-label]");
 const copyStatus = document.querySelector<HTMLElement>("[data-copy-status]");
 let copyTimer: number | undefined;
 
@@ -203,7 +203,14 @@ async function writeToClipboard(text: string) {
   helper.style.opacity = "0";
   document.body.appendChild(helper);
   helper.select();
-  document.execCommand("copy");
+
+  // Fallback for browsers without the async Clipboard API.
+  const legacyExecCommand = (
+    document as unknown as {
+      execCommand: (commandId: string) => boolean;
+    }
+  ).execCommand;
+  legacyExecCommand.call(document, "copy");
   helper.remove();
 }
 

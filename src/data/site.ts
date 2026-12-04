@@ -114,7 +114,16 @@ export const site = {
     copyLabel: "کپی آدرس ایمیل",
     copiedLabel: "کپی شد",
     copiedStatus: "آدرس ایمیل کپی شد.",
-    githubCta: "مشاهده گیت‌هاب",
+    emailKicker: "ایمیل",
+    emailBody: "برای شروع، کافی است یک ایمیل کوتاه بفرستی.",
+    emailAction: "ارسال ایمیل",
+    githubKicker: "گیت‌هاب",
+    githubTitle: "کدها و پروژه‌ها",
+    githubAction: "مشاهده پروفایل",
+    topicsKicker: "موضوع گفت‌وگو",
+    topicsTitle: "درباره چه چیزی بنویسم؟",
+    topics: ["همکاری", "پروژه‌های فنی", "تبادل تجربه"],
+    flow: ["ایمیل بفرست", "پیام را می‌خوانم", "پاسخ می‌دهم"],
   },
 
   footer: {
