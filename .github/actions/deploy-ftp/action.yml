@@ -22,10 +22,14 @@ inputs:
   local-dir:
     description: Local directory to upload.
     required: true
-  remote-dir:
-    description: Remote directory relative to the FTP login, for example public_html/new.
+  remote-root:
+    description: Directory that maps to the site root, relative to the FTP login. Use "auto" to detect public_html.
     required: false
-    default: "."
+    default: auto
+  remote-subdir:
+    description: Optional subdirectory under the remote root, for example new.
+    required: false
+    default: ""
   delete:
     description: Delete remote files that no longer exist locally.
     required: false
@@ -54,7 +58,7 @@ runs:
           sudo apt-get install -y lftp
         fi
 
-    - name: Mirror ${{ inputs.local-dir }} to ${{ inputs.remote-dir }}
+    - name: Deploy ${{ inputs.local-dir }}
       shell: bash
       env:
         FTP_SERVER: ${{ inputs.server }}
@@ -63,7 +67,8 @@ runs:
         FTP_PROTOCOL: ${{ inputs.protocol }}
         FTP_PORT: ${{ inputs.port }}
         LOCAL_DIR: ${{ inputs.local-dir }}
-        REMOTE_DIR: ${{ inputs.remote-dir }}
+        REMOTE_ROOT_INPUT: ${{ inputs.remote-root }}
+        REMOTE_SUBDIR_INPUT: ${{ inputs.remote-subdir }}
         DELETE_FLAG: ${{ inputs.delete }}
         EXCLUDES: ${{ inputs.exclude }}
       run: |
@@ -77,11 +82,6 @@ runs:
           echo "Local directory does not exist: $LOCAL_DIR" >&2
           exit 1
         fi
-
-        # Normalize the remote path so "public_html/" and "public_html" behave
-        # the same, while "/" (FTP root) becomes the current directory.
-        REMOTE_DIR="${REMOTE_DIR%/}"
-        [ -z "$REMOTE_DIR" ] && REMOTE_DIR="."
 
         mirror_args=(--reverse --verbose --parallel=4 --no-perms)
         if [ "$DELETE_FLAG" = "true" ]; then
@@ -114,9 +114,40 @@ runs:
             ;;
         esac
 
+        run_lftp() {
+          lftp \
+            -u "$FTP_USERNAME","$FTP_PASSWORD" \
+            "$scheme://$FTP_SERVER:$FTP_PORT" \
+            -e "$1"
+        }
+
+        # Auto-detect the cPanel document root. The main cPanel FTP account
+        # usually lands in the home directory (where public_html lives), while
+        # a dedicated FTP account may land directly in public_html.
+        REMOTE_ROOT="$REMOTE_ROOT_INPUT"
+        if [ -z "$REMOTE_ROOT" ] || [ "$REMOTE_ROOT" = "auto" ]; then
+          echo "Detecting the FTP document root..."
+          listing="$(run_lftp "$common_settings $protocol_settings cls -1; bye")"
+          if printf '%s\n' "$listing" | grep -qE '^public_html/?$'; then
+            REMOTE_ROOT="public_html"
+          else
+            REMOTE_ROOT="."
+          fi
+          echo "Detected remote root: $REMOTE_ROOT"
+        fi
+
+        REMOTE_ROOT="${REMOTE_ROOT%/}"
+        [ -z "$REMOTE_ROOT" ] && REMOTE_ROOT="."
+
+        REMOTE_DIR="$REMOTE_ROOT"
+        if [ -n "$REMOTE_SUBDIR_INPUT" ]; then
+          REMOTE_DIR="${REMOTE_ROOT%/}/${REMOTE_SUBDIR_INPUT#/}"
+        fi
+
+        REMOTE_DIR="${REMOTE_DIR%/}"
+        [ -z "$REMOTE_DIR" ] && REMOTE_DIR="."
+        echo "Deploying to remote directory: $REMOTE_DIR"
+
         mirror_command="mkdir -p \"$REMOTE_DIR\"; mirror ${mirror_args[*]} \"$LOCAL_DIR\" \"$REMOTE_DIR\"; bye"
 
-        lftp \
-          -u "$FTP_USERNAME","$FTP_PASSWORD" \
-          "$scheme://$FTP_SERVER:$FTP_PORT" \
-          -e "$common_settings $protocol_settings $mirror_command"
+        run_lftp "$common_settings $protocol_settings $mirror_command"

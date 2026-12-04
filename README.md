@@ -89,11 +89,11 @@ reviewers in **GitHub → Settings → Environments**.
 | --- | --- | --- |
 | `FTP_PROTOCOL` | `ftps` | `ftps` (explicit TLS), `ftp` (plain), or `sftp` |
 | `FTP_PORT` | `21` | Use `22` for SFTP |
-| `FTP_REMOTE_ROOT` | `.` | Directory that maps to `https://hesamkasaeian.ir/` |
+| `FTP_REMOTE_ROOT` | `auto` | Directory that maps to `https://hesamkasaeian.ir/` |
 
-`FTP_REMOTE_ROOT` is relative to the FTP login. If logging in lands inside
-`public_html`, leave it as `.`. If logging in lands in the cPanel home
-directory, set it to `public_html`.
+`FTP_REMOTE_ROOT` is relative to the FTP login. With the default `auto`, the
+deploy action lists the FTP root and picks `public_html` when it exists,
+otherwise `.`. Set it explicitly if the document root lives somewhere unusual.
 
 Staging is always deployed to `${FTP_REMOTE_ROOT}/new`, production to
 `${FTP_REMOTE_ROOT}`.

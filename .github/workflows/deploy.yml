@@ -85,7 +85,8 @@ jobs:
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || '21' }}
           local-dir: dist-staging
-          remote-dir: ${{ vars.FTP_REMOTE_ROOT || '.' }}/new
+          remote-root: ${{ vars.FTP_REMOTE_ROOT || 'auto' }}
+          remote-subdir: new
           delete: "true"
 
       - name: Wait for staging
@@ -168,7 +169,7 @@ jobs:
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || '21' }}
           local-dir: dist-production
-          remote-dir: ${{ vars.FTP_REMOTE_ROOT || '.' }}
+          remote-root: ${{ vars.FTP_REMOTE_ROOT || 'auto' }}
           delete: "true"
 
       - name: Wait for production
