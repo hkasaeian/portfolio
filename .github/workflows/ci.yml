@@ -26,7 +26,7 @@ jobs:
       - name: Ensure lockfile exists (for setup-node cache in build action)
         run: |
           if [ ! -f package-lock.json ] && [ ! -f npm-shrinkwrap.json ] && [ ! -f yarn.lock ]; then
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            npm install --package-lock-only --ignore-scripts --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: Build both artifacts
@@ -71,7 +71,7 @@ jobs:
             npm-${{ runner.os }}-node22-
 
       - name: Install dependencies
-        run: npm install --prefer-offline --no-audit --no-fund
+        run: npm install --prefer-offline --legacy-peer-deps --no-audit --no-fund
 
       - name: Cache Playwright browsers
         id: pw-cache
