@@ -23,6 +23,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Ensure lockfile exists (for setup-node cache in build action)
+        run: |
+          if [ ! -f package-lock.json ] && [ ! -f npm-shrinkwrap.json ] && [ ! -f yarn.lock ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+
       - name: Build both artifacts
         uses: ./.github/actions/build
 
